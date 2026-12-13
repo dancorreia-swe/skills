@@ -9,11 +9,13 @@ Adapted from [tstack](https://github.com/t3dotgg/tstack) (MIT, Theo Browne).
 
 ## Members and judge
 
-The `panel` list in [models.yaml](../agent-setup/models.yaml) (the user's copy in
-`~/.config/agent-setup/` replaces it): one strong model per provider, at high effort.
-Members the user names win. A provider is available when its member's provider is enabled:
-`orchestrator_capabilities` (`canRunChildTask: true`; resolve the ids there). full-send
-counts them to pick its review: M changes get a council only with 3 or more.
+Use one strong model from each available provider (at high effort where the model supports
+it). Resolve live IDs with `orchestrator_capabilities` (`canRunChildTask: true`) rather than
+hardcoding stale IDs. If the user's instructions or `panel` in
+[models.yaml](../agent-setup/models.yaml) (`~/.config/agent-setup/models.yaml` overrides it)
+name specific council members, use those; otherwise pick the latest flagship model from each
+enabled provider (for example Claude Opus, GPT Astra/Sol, and Gemini Neon). full-send counts
+available providers to pick its review: M changes get a council only with 3 or more.
 
 A member that turns out unavailable (`model_unavailable`, a usage limit, a disabled
 provider) shows as `unavailable` in the results, and you go on with the rest, keeping the
@@ -37,8 +39,11 @@ new ideas, skip fixes to code being replaced.
 ## Run it
 
 1. Write one brief: the request, the relevant context, and what each member returns. A
-   review: findings by severity and a score out of 10. A choice: the pick, why, and the risk
-   that would change it, each member blind to your preferred answer.
+   review: findings by severity and a score out of 10. Tell code-review delegates not to
+   deduct points for missing permanent tests on narrow fixes, UI polish, or exotic edges when
+   the author provides verification proof, and to flag low-value or redundant new tests in the
+   diff. A choice: the pick, why, and the risk that would change it, each member blind to
+   your preferred answer.
 2. Start one delegate per member, all in one message, async (T3: parallel `delegate_task`,
    `role` `review` or `research`, `mode` `async`, each with its member's
    `target.providerInstanceId`, `model` and effort). Members work read-only.
@@ -56,7 +61,9 @@ new ideas, skip fixes to code being replaced.
    (`full-send`, "Deciding" step 4).
 
 Fight scope creep: repeated reviews tend to grow the change one cheap fix at a time. Keep
-the change at the size the goal needs, and decline the rest with a written reason.
+the change at the size the goal needs, and decline the rest with a written reason. Never add
+tests or extract helpers solely to satisfy optional nits or chase a higher score once real
+bugs are fixed.
 
 ## Results
 
@@ -71,7 +78,8 @@ Rounds: 2
 | Delegate | Round 1 | Round 2 |
 | --- | --- | --- |
 | Claude Opus | 7/10 | 9/10 |
-| GPT Sol | 8/10 | 10/10 |
+| GPT Astra | 8/10 | 10/10 |
+| Gemini Neon | 8/10 | 9/10 |
 ```
 
 Write `no score` or `unavailable` where that is what happened; record only scores members

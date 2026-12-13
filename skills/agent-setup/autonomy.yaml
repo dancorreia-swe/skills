@@ -21,8 +21,8 @@ gates:
   - vendor, legal or hosting choices
   - tickets labelled ready-for-human
 
-# Builder threads running at once, each in its own worktree. Read-only helpers (planners,
-# councils, reviewers, QA) don't count against it.
+# Builder threads running at once, each in its own worktree. Read-only helpers and reviews
+# don't count against it.
 max_builders: 5
 
 # Autopilot's fallback wake when nothing else arrives (minutes; 0 turns it off).

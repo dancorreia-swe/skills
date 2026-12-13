@@ -47,13 +47,12 @@ needs; it adds nothing to the gates ("Deciding"), and a harness approval prompt 
      available (`council`, "Members"); otherwise `review-loop`.
    - **L** (cross-cutting, new feature, schema change, new UI surface) or **Risky** (auth,
      payments, migrations, data deletion, secrets, public API): `council`.
-5. **File the PR.** Rebase onto the latest default branch. Write the body (with the `pr`
-   skill when it is installed): the problem first, `Closes #<n>`, acceptance criteria
-   ticked, one line on how you proved it, the review result line, and a **Decided for you**
-   list. A real PR, not a
-   draft, so review bots run. GraphQL rate limit used up: `gh api
-   repos/<owner>/<repo>/pulls -f title=… -f head=… -f base=… -F body=@<file>`. Link it
-   (T3: `link_pull_request`).
+5. **File the PR** with `file-pr`. Rebase onto the latest default branch. Lead with the
+   problem, include `Closes #<n>`, acceptance criteria ticked, a brief Verification note
+   showing how you proved it (`Tests kept: none` is fine when no permanent test cleared the
+   bar), the review result line, and a **Decided for you** list. A real PR, not a draft, so
+   review bots run. GraphQL rate limit used up: `gh api repos/<owner>/<repo>/pulls -f title=…
+   -f head=… -f base=… -F body=@<file>`. Link it (T3: `link_pull_request`).
 6. **Babysit** with `babysit-pr`. Fix real findings and CI failures; prove each fix before
    pushing it. Every wait on the PR goes through `babysit-pr`'s watcher, which wakes you:
    no `sleep` loops, no repeated `gh pr checks`.
@@ -76,11 +75,15 @@ screenshot. Use the most direct proof the change allows:
 
 - Reproduce the original failure, apply the fix, watch the same reproduction pass.
 - Run the checks the repo's CI runs (type-check, lint, the affected tests).
-- Add one focused test that fails without the fix, when the behaviour has none and the repo
-  has a test setup.
-- UI and runtime behaviour: run the app and look at the change; a QA helper with the
-  acceptance criteria does the device or browser loop (`qa-sweep`, "Device loops"). Green
-  mocked tests do not prove the user experience works.
+- Proof is not automatically a permanent CI test. A temporary test that fails before the fix
+  and passes after is valid proof; delete it before committing unless it clears the repo's
+  testing bar (or, if the repo has none, guards a realistic user-facing regression that
+  types, lint, and existing tests miss). Record ephemeral proof in the PR Verification note
+  (`Tests kept: none` is fine).
+- UI and runtime behaviour: run the app and look at the change (confirming the actual visual
+  or DOM change before claiming it worked); a QA helper with the acceptance criteria does the
+  device or browser loop (`qa-sweep`, "Device loops"). Green mocked tests do not prove the
+  user experience works.
 
 A change you cannot prove is a change you are not confident in: ask.
 
@@ -146,16 +149,16 @@ and unmerged, and start your final message with the question.
 
 ## Context
 
-One thread per PR keeps most runs short of a compaction. When the context check fires (the
-global instructions or the rotation nudge), write what a summary must not lose (the
-hypothesis, the failing test, files touched, decisions made) to a notes file in the
-worktree, let it compact, and re-read the notes. A second compaction on this ticket, a
-context full of wrong turns, or a next stretch that needs another model: write a handoff
-file (`takeover`, "Writing a handoff file"), unwatch the PR, report `#<n> handoff <PR url> —
-<path>` to the coordinator, and stop. With no coordinator, launch the successor yourself
-with "Use `takeover`: you are taking over <topic>. Read <path> first." (T3:
-`t3_thread_launch` with that `message` and a preset `modelSelection`: your own model and
-effort, or the tier the next stretch needs). Reply with its link, and stop.
+Prefer compacting over handing off on normal threads. When context grows long (or the
+rotation nudge fires), write what a summary must not lose (the hypothesis, failing repro,
+files touched, decisions made) to a notes file in the worktree, let it compact, and re-read
+the notes. Hand off only when a context is full of wrong turns, a next stretch genuinely
+needs a different model or fresh thread, or you are an autopilot coordinator rotating: write
+a handoff file (`takeover`, "Writing a handoff file"), unwatch the PR, report
+`#<n> handoff <PR url> — <path>` to the coordinator (if any), and stop. With no coordinator,
+launch the successor yourself with "Use `takeover`: you are taking over <topic>. Read <path>
+first." (T3: `t3_thread_launch` with an explicit `modelSelection`), reply with its link, and
+stop.
 
 ## Report
 

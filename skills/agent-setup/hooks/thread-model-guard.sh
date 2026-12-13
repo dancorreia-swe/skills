@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# PreToolUse(mcp__t3[-_]code__t3_thread_launch): a new T3 thread is launched with a preset model:
-# modelSelection naming a model from the agent-setup skill's models.yaml and an effort.
-# Without it the thread inherits the launcher's model, which is right only by accident.
+# PreToolUse(mcp__t3[-_]code__t3_thread_launch): a new T3 thread must set modelSelection.model
+# explicitly (resolved via orchestrator_capabilities), otherwise it silently inherits the
+# launcher's model. Does not enforce a hardcoded allowlist or effort key name.
 # Shared by Claude and Codex. THREAD_MODEL_GUARD=0 disables.
 set -u
 input=$(cat)
@@ -13,6 +13,6 @@ lib=$(dirname "$0")/_model-tiers.sh
 . "$lib" 2>/dev/null || exit 0 # no helper: nothing to check against
 
 sel=$(printf '%s' "$input" | jq -c '.tool_input.modelSelection // {}' 2>/dev/null)
-guard "Thread model guard" "$(jq -r '.model // empty' <<<"$sel")" "$(effort_of "$(jq -c '.options' <<<"$sel")")" \
-  "has no modelSelection, so the thread would inherit this thread's model" \
-  "Set modelSelection {instanceId, model, options} (options: [{id: effort, value: …}]; Codex: reasoningEffort), naming your own model and effort when the thread should continue on them."
+guard "Thread model guard" "$(jq -r '.model // empty' <<<"$sel")" \
+  "has no modelSelection.model, so the thread would inherit this thread's model" \
+  "Set modelSelection {instanceId, model, options} (include options when the model supports effort/reasoningEffort/thought_level)."

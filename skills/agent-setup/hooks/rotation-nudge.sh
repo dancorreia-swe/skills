@@ -53,6 +53,6 @@ if [ "$rounds" -ge "$limit_r" ]; then
 fi
 echo "$rounds $tok_band $round_band $last_round" > "$f"
 [ -z "$msg" ] && exit 0
-jq -n --arg c "Rotation nudge: $msg. Hand off or compact? Decide now. A coordinator (autopilot) hands off: autopilot section 5. Anyone else (a builder: one thread, one PR) keeps going and lets it compact, writing what a summary must not lose to a notes file first, and hands off on a second compaction, a context full of wrong turns, or a different model next (full-send, \"Context\"). To hand off: finish the current step, write the run card's START HERE or a handoff file (takeover, \"Writing a handoff file\"), launch the successor yourself with \"Use takeover\" and the file path, reply with its link, and stop. A builder under a coordinator reports handoff to it instead of launching." \
+jq -n --arg c "Rotation nudge: $msg. Prefer compacting over handing off on normal threads: write what a summary must not lose to a notes file and let it compact. Hand off with takeover only if you are an autopilot coordinator rotating (autopilot section 5), the context is full of wrong turns, or the next stretch genuinely needs a different model (full-send, \"Context\")." \
   '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:$c}}'
 exit 0

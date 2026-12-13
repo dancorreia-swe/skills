@@ -13,10 +13,10 @@ back when a finding is wrong.
 
 ## Reviewer
 
-The second family from yours (Claude → Codex, Codex → Claude): its Mid model from
-[models.yaml](../agent-setup/models.yaml), Heavy when the change is Risky. Resolve the id
-with `orchestrator_capabilities`. An unavailable family:
-the same tier in your own family, in a fresh context; the result line then says
+Another available provider family (different from yours): resolve a current Mid model
+(Heavy when the change is Risky) from `orchestrator_capabilities` — do not hardcode stale
+IDs; see [models.yaml](../agent-setup/models.yaml) for the tier guide. No other family
+available: the same tier in your own family, in a fresh context; the result line then says
 "same-family review". With no route to any reviewer, report the blocker.
 
 ## Budget
@@ -24,8 +24,8 @@ the same tier in your own family, in a fresh context; the result line then says
 - Default 3 rounds. Round 1 is full; later rounds check only changed code and open findings.
 - Extend to 5 only for security, permissions, auth, data loss, or state and concurrency,
   while a blocker or should stays open with evidence, or when the user asks.
-- Stop early when a round returns only nits. Declined nits and comment, doc or format-only
-  fixes need no new round.
+- Stop early when a round returns only nits. Declined nits, comment/doc/format-only fixes,
+  and deleting or trimming low-value tests need no new round.
 - One reviewer only. The reviewer starts no subagents or reviewers of its own.
 - Keep a ledger: id, severity, outcome, usage if returned. Record only what was returned.
 
@@ -67,7 +67,10 @@ Repo: <abs path> Base: <sha> Intent: <intent> Out of scope: <scope> Checks: <res
 See: git diff <base> [-- <paths>]; git status --short (read untracked).
 Read surrounding code. Find bugs, broken callers, mismatch with intent.
 Skip style unless it hides a bug. Hold to the smallest change. Flag code,
-tests, or guards the intent does not need. Other paths, rare cases, small
+guards, or low-value/redundant tests the intent does not need (name the fix:
+delete, trim, or fold). Do not ask for permanent tests on rare cases, UI
+polish, or nits; ask for a test only when you name the realistic future
+regression and why existing checks miss it. Other paths, rare cases, small
 perf, extra compat: nits.
 blocker = intended case wrong. should = real bug callers will hit, in intent. nit = rest.
 Reply:
@@ -77,12 +80,14 @@ S1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion> (stable ids)
 
 ## 3. Answer findings
 
-Check each finding and its severity yourself. Another path, a rare case or a small cost is
-a nit, whatever label it came with.
+Check each finding and its severity yourself. Another path, a rare case, a small cost, or a
+bare "add a test" ask that does not clear the repo's testing bar is a nit, whatever label it
+came with.
 
 - Agree: the smallest fix. Prefer deleting or narrowing over a new lock, cache, helper or
-  option. Fix the case that happened. Add one focused test that fails without the fix, if
-  the intent needs it.
+  option. Fix the case that happened and prove the fix (repro, throwaway test, or runtime
+  check). Commit a permanent test only if it clears the repo's testing bar; delete throwaway
+  repro tests after verifying. Never add tests to satisfy a nit or optional suggestion.
 - Disagree: say why, with evidence (file:line, test, output).
 - Out of scope or nit: decline in one line and list it as a follow-up.
 

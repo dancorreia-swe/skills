@@ -7,8 +7,9 @@ description: Sets up this skill set on the machine for Claude Code and Codex, co
 
 This folder holds the config the other skills read, and the hooks that enforce it:
 
-- [models.yaml](models.yaml): the Light, Mid and Heavy tiers, a Claude and a Codex model
-  each, the council's `panel`, and the rules for picking a tier (its header).
+- [models.yaml](models.yaml): lightweight tier guide (Light, Mid, Heavy) across Claude,
+  Codex, and Gemini/Neon, plus the council `panel` and tier rules (not a rigid allowlist;
+  always resolve live IDs via `orchestrator_capabilities`).
 - [autonomy.yaml](autonomy.yaml): the `gates` that wait for the user, `merge` policy,
   `max_builders`, the autopilot heartbeat.
 - [hooks/](hooks/): the guards and the rotation nudge (table below).
@@ -43,10 +44,10 @@ instructions the user set up by other means), and migrates what the older `coord
    folder; for Codex, that they must approve the new hooks once with `/hooks` inside Codex;
    and that open sessions need a restart.
 5. **Verify.** Run `setup.sh --check` again; it must print "All set." for the agents chosen.
-   Then confirm the guard denies an unlisted model:
+   Then confirm the guard denies a delegation with no model named:
 
    ```sh
-   printf '%s' '{"tool_input":{"task":"x","target":{"model":"not-a-tier","options":{"effort":"low"}}}}' |
+   printf '%s' '{"tool_input":{"task":"x","target":{}}}' |
      bash <this skill>/hooks/delegate-model-guard.sh
    ```
 
@@ -56,11 +57,11 @@ instructions the user set up by other means), and migrates what the older `coord
 
 | Piece | Where | Effect |
 |---|---|---|
-| `delegate-model-guard` | PreToolUse hook, T3 `delegate_task` | Denies a delegation with no model, a model not in models.yaml, or no effort. |
-| `thread-model-guard` | PreToolUse hook, T3 `t3_thread_launch` | Denies a new thread with no `modelSelection`, a model not in models.yaml, or no effort, so every thread starts on a preset model. |
-| `rotation-nudge` | PostToolUse hook, all tools | Reminds the main agent to hand off or compact at ~250k tokens (Claude) or ~190k (Codex), or 25 orchestration rounds. |
+| `delegate-model-guard` | PreToolUse hook, T3 `delegate_task` | Denies a delegation with no `target.model` (prevents silent parent-model inheritance). Accepts any live model ID and any provider effort key (or none). |
+| `thread-model-guard` | PreToolUse hook, T3 `t3_thread_launch` | Denies a new thread with no `modelSelection.model`. Accepts any live model ID and any provider effort key (or none). |
+| `rotation-nudge` | PostToolUse hook, all tools | Nudges the main agent to compact first (or hand off if coordinating) at ~250k tokens (Claude) or ~190k (Codex), or 25 orchestration rounds. |
 | Codex hooks switch | `[features] hooks = true` in `~/.codex/config.toml` | Codex runs hooks only with it. |
-| Instructions block | `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, between `agent-setup:begin/end` markers | Repo changes run as `full-stop`; "full send" adds merging; "autopilot" grants its builder threads; every launch names a tier model; the hand-off-or-compact rule, with the successor thread as a standing request. |
+| Instructions block | `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, between `agent-setup:begin/end` markers | Opt-in `full-stop` / `full-send` / `autopilot` / `catch-up`; explicit model on every launch with no fixed model roles; compact-first context rule. |
 
 Each hook has an off switch for one session: `DELEGATE_MODEL_GUARD=0`, `THREAD_MODEL_GUARD=0`,
 `ROTATION_NUDGE=0`. The manual route (the same pieces by hand) is [MANUAL.md](MANUAL.md).

@@ -60,7 +60,7 @@ Independently verify the original failure and realistic workflows (full-send, "P
 State what remains unverified.
 
 When the finish includes a PR, carry on under the grant you were given: `full-send` or
-`full-stop`, or otherwise the `pr` skill to file it and `babysit-pr` after. Use
+`full-stop`, or otherwise `file-pr` to file it and `babysit-pr` after. Use
 `leaving-pr-comments` for replies. Merge or close the original PR only when authorized.
 
 Report what you inherited, what you changed, how you verified it, how credit was preserved,
