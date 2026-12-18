@@ -15,6 +15,8 @@
 # - Unavailable family (`model_unavailable`, a usage limit, a disabled provider): skip it for
 #   the session; launch the same tier in another available family (or your own family in a
 #   fresh context, labelled "same-family").
+# - Review floor: on Codex, reviews require at least `gpt-6.3-astra` — never use Sol
+#   (`gpt-6.1-sol`, `gpt-6.2-sol`) or Terra (`gpt-6.1-terra`) for reviews.
 #
 # Don't edit this copy: `npx skills update` overwrites it. Copy it to
 # ~/.config/agent-setup/models.yaml and edit that; agents read it first.
@@ -29,10 +31,11 @@ tiers:
       model: gpt-6-luna
       effort: high
     gemini:
-      model: gemini-flash-worker-agy
+      model: gemini-helium
+      thought_level: medium
 
   mid: # the default
-    use_for: S/M everyday implementation, testing, UI work, routine reviews
+    use_for: S/M everyday implementation, testing, UI work, routine reviews (Codex: at least gpt-6.3-astra)
     claude:
       model: claude-sonnet-5-5
       effort: medium

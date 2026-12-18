@@ -15,7 +15,9 @@ write the run card, then hand off to a Heavy successor (section 5) before launch
 you read none of them back. The only exception is a `blocked` line whose reason is unclear:
 then open that one thread. PR state you need beyond the lines comes from one `gh pr view`.
 Waiting on a PR is the builder's job, through `babysit-pr`: no `sleep` loops, no repeated
-`gh pr checks`, here or in any brief.
+`gh pr checks`, and no short wakeup-timer polling loops (`schedule` / 3–5 min timers), here
+or in any brief. End your turn and let builder `t3_thread_send` lines, delegate completions,
+or the configured heartbeat wake you.
 
 The T3 Code commands for each step are in the host map,
 [references/t3.md](references/t3.md); load it now.
@@ -65,7 +67,10 @@ Saying "autopilot" is the user's request for the builder threads this run launch
 ## 2. Launch builders
 
 Up to `max_builders` at once, highest priority first; tickets touching the same code share a
-builder, or run one after the other. Each builder is a top-level thread in its own worktree
+builder, or run one after the other. Tickets that add database migrations either run
+serially on one builder or get distinct pre-assigned migration timestamp/version slots in
+their briefs so parallel worktrees never collide on the same migration version. Each builder
+is a top-level thread in its own worktree
 (host map, "Builder thread"), launched with a preset model (`modelSelection`): the ticket's
 tier, or Heavy when its review will be a council (M with 3 or more providers, counted as in
 `council`, "Members"; L; Risky), because the builder judges that council.

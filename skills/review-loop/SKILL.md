@@ -1,29 +1,37 @@
 ---
 name: review-loop
-description: Reviews a change with a second-family model in a loop until both agree, on a round budget with a findings ledger. Use when the user says "review loop" or "sol loop", or when full-send's review step picks it (S changes, or M with fewer than 3 providers).
+description: Reviews a change with a second-family model in a loop until both agree, on a round budget with a findings ledger. Use when the user says "review loop", or when full-send's review step picks it (S changes, or M with fewer than 3 providers).
 ---
 
 # Review loop
 
-Adapted from tstack's `sol-loop` ([tstack](https://github.com/t3dotgg/tstack), MIT, Theo
-Browne).
+Adapted from [tstack](https://github.com/t3dotgg/tstack) (MIT, Theo Browne).
 
 Make the most minimal changes that satisfy the reviewer. Watch for scope creep, and push
 back when a finding is wrong.
 
 ## Reviewer
 
-Another available provider family (different from yours): resolve a current Mid model
-(Heavy when the change is Risky) from `orchestrator_capabilities` — do not hardcode stale
-IDs; see [models.yaml](../agent-setup/models.yaml) for the tier guide. No other family
-available: the same tier in your own family, in a fresh context; the result line then says
-"same-family review". With no route to any reviewer, report the blocker.
+Another available provider family (different from yours): resolve a current strong reviewer
+from `orchestrator_capabilities` — do not hardcode stale IDs; see
+[models.yaml](../agent-setup/models.yaml) for the tier guide:
+
+- **Codex:** **at least `gpt-6.3-astra`** (`reasoningEffort: "medium"` for routine S/M,
+  `"high"` for Risky/complex). **Never use Sol (`gpt-6.1-sol`, `gpt-6.2-sol`) or Terra
+  (`gpt-6.1-terra`) for reviews.**
+- **Claude:** `claude-sonnet-5-5` (or `claude-opus-5-5` for Risky).
+- **Gemini:** `gemini-4-neon` (`thought_level: "medium"` or `"high"`).
+
+No other family available: the same tier in your own family, in a fresh context; the result
+line then says "same-family review". With no route to any reviewer, report the blocker.
 
 ## Budget
 
-- Default 3 rounds. Round 1 is full; later rounds check only changed code and open findings.
-- Extend to 5 only for security, permissions, auth, data loss, or state and concurrency,
-  while a blocker or should stays open with evidence, or when the user asks.
+- **Hard ceiling: 3 rounds default, 5 max** (extend past 3 only for security, permissions,
+  auth, data loss, or state and concurrency while a blocker or should stays open with
+  evidence, or when the user explicitly asks). **Never start round 6+** — when the budget
+  ends, stop immediately under §5 instead of chasing perfection.
+- Round 1 is full; later rounds check only changed code and open findings.
 - Stop early when a round returns only nits. Declined nits, comment/doc/format-only fixes,
   and deleting or trimming low-value tests need no new round.
 - One reviewer only. The reviewer starts no subagents or reviewers of its own.

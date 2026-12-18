@@ -13,6 +13,15 @@ lib=$(dirname "$0")/_model-tiers.sh
 . "$lib" 2>/dev/null || exit 0 # no helper: nothing to check against
 
 sel=$(printf '%s' "$input" | jq -c '.tool_input.target // {}' 2>/dev/null)
-guard "Delegate model guard" "$(jq -r '.model // empty' <<<"$sel")" \
+model=$(jq -r '.model // empty' <<<"$sel")
+role=$(printf '%s' "$input" | jq -r '.tool_input.role // empty' 2>/dev/null)
+
+if [ "$role" = "review" ] && printf '%s' "$model" | grep -qiE '(-sol|-terra)($|-)'; then
+  jq -n --arg m "$model" \
+    '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:("Delegate model guard: " + $m + " is not allowed for reviews (Sol/Terra are below the review floor). Use at least gpt-6.3-astra on Codex, claude-sonnet-5-5/claude-opus-5-5 on Claude, or gemini-4-neon on Antigravity.")}}'
+  exit 0
+fi
+
+guard "Delegate model guard" "$model" \
   "names no target.model, so the child would inherit this thread's model" \
   "Set target.model (and effort in target.options when the model supports one)."

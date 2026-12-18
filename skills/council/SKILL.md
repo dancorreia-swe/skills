@@ -53,9 +53,10 @@ new ideas, skip fixes to code being replaced.
    feedback, and its score goes unrecorded.
 4. Summarise the useful findings, the disagreements and the next steps.
 5. Agreeing with the recommendations: make the changes and start a fresh round. Continue
-   until every member is satisfied, within 3 rounds (5 for security, permissions, auth, data
-   loss, or state and concurrency, while a blocker stays open with evidence). Each full pass
-   is one round; a fresh review after fixes starts the next.
+   until every member is satisfied, within a **hard ceiling of 3 rounds** (5 max for
+   security, permissions, auth, data loss, or state and concurrency, while a blocker stays
+   open with evidence). **Never start round 6+** — when the budget ends, stop under step 6.
+   Each full pass is one round; a fresh review after fixes starts the next.
 6. **Stuck** (the budget ends, or a point stays disputed after two replies): a review takes
    the more conservative side and lists it under "Decided for you"; a choice is split
    (`full-send`, "Deciding" step 4).

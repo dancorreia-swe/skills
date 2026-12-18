@@ -47,12 +47,14 @@ needs; it adds nothing to the gates ("Deciding"), and a harness approval prompt 
      available (`council`, "Members"); otherwise `review-loop`.
    - **L** (cross-cutting, new feature, schema change, new UI surface) or **Risky** (auth,
      payments, migrations, data deletion, secrets, public API): `council`.
-5. **File the PR** with `file-pr`. Rebase onto the latest default branch. Lead with the
-   problem, include `Closes #<n>`, acceptance criteria ticked, a brief Verification note
-   showing how you proved it (`Tests kept: none` is fine when no permanent test cleared the
-   bar), the review result line, and a **Decided for you** list. A real PR, not a draft, so
-   review bots run. GraphQL rate limit used up: `gh api repos/<owner>/<repo>/pulls -f title=…
-   -f head=… -f base=… -F body=@<file>`. Link it (T3: `link_pull_request`).
+5. **File the PR** with `file-pr`. Rebase onto the latest default branch, audit
+   `git diff --stat <base>`, and revert any out-of-scope files or hunks before pushing.
+   Lead with the problem, include `Closes #<n>`, acceptance criteria ticked, a brief
+   Verification note showing how you proved it (`Tests kept: none` is fine when no permanent
+   test cleared the bar), the review result line, and a **Decided for you** list. A real PR,
+   not a draft, so review bots run. GraphQL rate limit used up: `gh api
+   repos/<owner>/<repo>/pulls -f title=… -f head=… -f base=… -F body=@<file>`. Link it (T3:
+   `link_pull_request`).
 6. **Babysit** with `babysit-pr`. Fix real findings and CI failures; prove each fix before
    pushing it. Every wait on the PR goes through `babysit-pr`'s watcher, which wakes you:
    no `sleep` loops, no repeated `gh pr checks`.
@@ -97,6 +99,9 @@ All true on the latest commit:
 - The review loop or council approved the current behaviour diff.
 - No human review still requests changes.
 - The branch is up to date with the default branch and GitHub reports it mergeable.
+- If the PR adds database migrations, no other open or recently merged PR on the default
+  branch shares the same migration version/timestamp; resolve any collision and re-run
+  migration checks before merging.
 - Merging deploys nothing to production. A workflow that deploys on push to the default
   branch makes the merge a gate ("Deciding"): stop at ready and ask.
 

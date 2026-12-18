@@ -9,6 +9,8 @@ Adapted from [tstack](https://github.com/t3dotgg/tstack) (MIT, Theo Browne).
 
 Before filing, check whether a PR for this branch already exists. Review the diff locally
 against the base branch (usually `origin/main`) to make sure its contents match the goal.
+Run `git diff --stat <base>` before opening or pushing: every touched file and hunk must
+serve the ticket's goal — revert accidental, unrelated, or review-induced scope creep first.
 
 PR titles usually become commit messages, so follow the repository's title conventions. Look at
 recently merged PRs and Git history for examples. Prefer a concise, human-readable title that
