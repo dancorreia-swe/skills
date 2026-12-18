@@ -37,7 +37,7 @@ needs; it adds nothing to the gates ("Deciding"), and a harness approval prompt 
    Off the default branch first. While building, run only the tests the change affects
    (`vitest related`, `jest --findRelatedTests`, `pytest <paths>`, `go test ./<pkg>/...`)
    plus lint and type-check. Fix a dependency with a release that has the fix, never by
-   patching `node_modules`. Run commands and GUI-only steps yourself (`computer-use`). A
+   patching `node_modules`. Run commands and GUI-only steps yourself (`cua-driver`). A
    task bigger than briefed goes back to the coordinator, when there is one, as a `blocked`
    line whose detail is what you learned.
 3. **Prove it.** Proof covers every change in the diff (see "Proof").
