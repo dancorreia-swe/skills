@@ -66,6 +66,10 @@ skill: each skill carries the rules it needs, and the shared data is config
 | [`qa-sweep`](skills/qa-sweep/SKILL.md) | "QA sweep" | Device and browser checks that settle on conditions; staging sweeps that file agent-ready issues. |
 | [`leaving-pr-comments`](skills/leaving-pr-comments/SKILL.md) | (automatic) | Formats comments an agent posts on your behalf. |
 
+| Craft | Say | What it does |
+|---|---|---|
+| [`khagwal-interactions`](skills/khagwal-interactions/SKILL.md) | "Khagwal-style motion" / "something vanishes / jumps" | Tactile micro-interactions with a complete exit for every entrance, a motion ledger, clip frame extraction (`scripts/clip.py`), live browser measurement (`scripts/probe.js`), and a stress list. |
+
 | Setup | What it is for |
 |---|---|
 | [`agent-setup`](skills/agent-setup/SKILL.md) | Start here. Holds the config (`models.yaml`, `autonomy.yaml`) and the guard hooks; installs, checks or removes the hooks and global instructions for Claude Code and Codex, with a dry run and backups. |
